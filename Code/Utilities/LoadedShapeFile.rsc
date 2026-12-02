@@ -43,10 +43,12 @@ dBox "LoadedShapeFile" (Args) center, center, 50, 8 Title: "Loaded Shapefile" He
   Button 20, same Prompt: "Quit" do
     Return()
   enditem
-  Button 28, same Prompt: "Help" do
+  Button 28, same Prompt: "Note" do
     ShowMessage(
-      "This tool lets you evaluate a roadway project quickly by " +
-      "borrowing demand info from a fully-converged scenario."
+      "This tool creates a shapefile of the selected horizon-year roadway network," +
+      " including forecasted traffic volumes. " +
+      "This allows users to visualize future roadway network conditions " +
+      "and access model-based traffic forecasts in a GIS environment."
     )
   enditem
 enddbox
@@ -160,7 +162,7 @@ Macro "Loaded Shape File" (MacroOpts)
     /*Writing Metadata to CSV file for Loaded Shape File*/
     year = right(Args.[Run Year], 4)
     str = GetTableStructure("RegNet")
-    f = OpenFile(report_dir + year +"_Loaded_HwyNet_Metadata.csv", "w")
+    f = OpenFile(report_dir + year +"_Loaded_RegNet_Metadata.csv", "w")
     WriteLine(f, "Field,Description")
     //WriteLine(f, "Field,Type,Width,Precision,Description")
 
@@ -179,7 +181,7 @@ Macro "Loaded Shape File" (MacroOpts)
     /*Exporting Loaded Shape File to Shapefile for ArcGIS*/
 
     field_list = GetFields("RegNet", "All")
-    ExportArcViewShape("RegNet", report_dir + year + "_Loaded_HwyNet.shp", {{"Fields", field_list[1]}})
+    ExportArcViewShape("RegNet", report_dir + year + "_Loaded_RegNet.shp", {{"Fields", field_list[1]}})
     hwy_tbl = null
     DeleteDatabase(hwy_dbd)
 endmacro
