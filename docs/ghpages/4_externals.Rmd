@@ -1,0 +1,154 @@
+---
+title: "External Travel"
+output:
+  html_document:
+    theme: cosmo
+    highlight: tango
+    toc: true
+    toc_float:
+      collapsed: false
+      smooth_scroll: true
+      number_sections: false
+    toc_depth: 4
+    css: "styles.css"
+---
+
+```{r setup, include=FALSE}
+source(here::here("R", "setup.R"))
+```
+
+External tours consist of external-internal (EI) tours, internal-external (IE) tours, and external-external (EE) tours. These three tour types comprise the external station counts of each facility crossing the modeling area boundary. IE tours have a production (usually home) inside the modeling area at a TAZ and end outside the modeling area. EI tours begin outside of the modeling area and have an attraction inside of the modeling area at a TAZ. Both are captured at the external station as they exit or enter the area. Finally, EE tours, commonly referred to as through tours, both begin and end outside of the modeling area. These tours pass through the modeling area, entering at one external station and exiting at another.
+
+## Available Data Sources
+Vehicle classification counts were conducted at all external stations, with vehicles crossing the modeling area boundary at the external stations divided between autos and medium and heavy trucks.  Projected volumes at each station were developed using historical growth patterns.  It is anticipated that future versions of the MRM will utilize the North Carolina Statewide Travel Model as a secondary source in developing projected volumes.
+
+For autos, StreetLight was the main data source for external-related travel.  This data was provided by both NCDOT and SCDOT.  Because the data for each department is limited to their state boundary, some post-processing work was required to blend the two data sets.  Commercial vehicle data (non-truck) was not available in the StreetLight analyses.  Based on prior research, the current MRM model  assumes that 7% of total autos are commercial vehicles, as in previous model versions.
+
+For medium and heavy trucks, INRIX data was downloaded through the RITIS platform by the MRM team.  No adjustments were needed across state lines as the data covered all geographies in MRM area.  StreetLight data was not used for this effort as it was not available for both NCDOT and SCDOT, and data that was available used a truck index that was not easily translated into volumes.
+Additionally, two other data sources were used as secondary sources. In 2013, a road-side survey was conducted on all non-freeway external stations in the MRM region (a license-based mail-back survey planned for freeway stations did not materialize due to privacy concerns from NCDMV). Additionally, a Replica data set of external station travel patterns from Spring 2023 was purchased (this data did not include the South Carolina portion of the region).  These two sources served as reasonableness checks to the StreetLight and INRIX data.  
+
+## External-External (Through Tours)
+The MRM’s external model uses the data sources noted above to determine the share of the volume at each external station that is EE (through trips).  The 2022 base-year shares for each vehicle class is shown below.  This proportion is kept constant for all future model years.  
+
+
+**EE Traffic Shares**
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+df <- readxl::read_excel(
+  "C:/MRM/docs/data/input/master_tables.xlsx",
+  sheet = "ee_travel_shares"
+)
+
+required_cols <- c(
+  "STATION", "2022 AAWT", "Auto % EE",
+  "COM % EE", "MTK % EE", "HTK % EE"
+)
+stopifnot(all(required_cols %in% names(df)))
+
+percent_cols <- c("Auto % EE", "COM % EE", "MTK % EE", "HTK % EE")
+
+DT::datatable(
+  df,
+  rownames = FALSE,
+  filter = "top",
+  extensions = "Buttons",
+  options = list(
+    pageLength = 5,
+    lengthMenu = c(5, 10, 25, 50),
+    dom = "Blfrtip",
+    buttons = c("copy", "csv", "excel"),
+    scrollX = TRUE
+  )
+) %>%
+  DT::formatPercentage(percent_cols, digits = 0) %>%
+  DT::formatRound("2022 AAWT", digits = 0, mark = ",")
+```
+
+## Internal-External Tours
+After the through trips (XX) are removed from the external station volumes, the remaining non-through trips fall into two categories: internal-to-external (I–X or IX) trips, whose origins are within the MRM region and destinations are outside it, and external-to-internal (X–I or XI) trips, which travel in the opposite direction.
+
+Previous versions of the MRM first calculated whether a tour that was generated within the region stayed within the region (II) or left the region (IX) by using a power function of the origin zone’s network distance to the nearest external cordon station.  A DC logit model was then applied to the IX tours, using travel time and external-station volume variables.  However, review of this process for the MRM25 model demonstrated that most of the IX tours were clustered close to the model boundary, with short tours out of the region.
+
+For the MRM25 model, StreetLight data was used to determine the proportion of vehicles at each external station that originated within the region (IX) or outside the region (XI).  Though there was some variation between stations, the average share of non-through trips that were IX was approximately one-third.  The MRM25 model divides the remaining external station volumes between IX and XI tours, with shares of one-third and two-thirds, respectively.  
+
+StreetLight data was also used to develop average distance profiles (from the external stations) of IX and XI Work and Non-Work tours.  While IX tours did not vary greatly between higher and lower volume stations, XI tours at stations with higher volume were found to be longer on average.  The table below shows the distance shares used by the destination choice model for each tour category.
+
+
+**External Shares by Distance (miles)**
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+df <- readxl::read_excel(
+  "C:/MRM/docs/data/input/master_tables.xlsx",
+  sheet = "external_shares_distance"
+)
+
+required_cols <- c("Purpose", "Lower Limit", "Upper Limit", "Percent")
+stopifnot(all(required_cols %in% names(df)))
+
+percent_cols <- "Percent"
+
+DT::datatable(
+  df,
+  rownames = FALSE,
+  filter = "top",
+  extensions = "Buttons",
+  options = list(
+    pageLength = 5,
+    lengthMenu = c(5, 10, 25, 50),
+    dom = "Blfrtip",
+    buttons = c("copy", "csv", "excel"),
+    scrollX = TRUE
+  )
+) %>%
+  DT::formatPercentage(percent_cols, digits = 0)
+```
+
+As previously noted, commercial travel is modeled using the four-step methodology. Thus, zonal productions and attractions for both internal and external travel are developed in the traditional trip generation stage. 
+
+
+## Commercial Vehicle Travel 
+To distinguish travel modeled in the trip-based approach, an “E” is used to denote external travel for commercial vehicles. The commercial vehicle trip purposes include:
+
+*	Commercial (COM): passenger cars and light trucks with 2 axles and 4 tires; includes most parcel delivery trucks, service personnel, tradesmen, craftsmen, government vehicles, taxicabs, and all light vehicles not used for personal transportation. The COM purpose denotes I/I trips.
+*	Medium Truck (MTK): trucks with 2 axles, and 6 tires; includes some delivery trucks, single-unit trucks, large vans, etc. The MTK purpose denotes I/I trips.
+* Heavy Truck (HTK): trucks with 3 or more axles; includes most heavy-duty trucks and tractor-trailers. The HTK purpose denotes I/I trips.
+* IEC: Internal-to-external COM vehicles
+*	IEM: Internal-to-external MTK vehicles
+*	IEH: Internal-to-external HTK vehicles
+*	EIC: External-to-internal COM vehicles
+*	EIM: External-to-internal MTK vehicles
+*	EIH: External-to-internal HTK vehicles
+*	EEC: External-to- external COM vehicles
+*	EEM: External-to- external MTK vehicles
+*	EEH: External-to- external HTK vehicles
+
+Once commercial trips are classified by vehicle type and direction, the model distributes external trips across the time-of-day periods. The fractions below apply to COM, MTK, and HTK trips. EI means external-to-internal, IE means internal-to-external, and EE means external-to-external.
+
+**Time of Day External Trip Fractions for Commercial Vehicles & Trucks**
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+df <- readxl::read_excel(
+  "C:/MRM/docs/data/input/master_tables.xlsx",
+  sheet = "external_tod"
+)
+
+required_cols <- c("Time of Day (TOD)", "EI", "IE", "EE")
+stopifnot(all(required_cols %in% names(df)))
+
+df <- df %>%
+  dplyr::mutate(
+    dplyr::across(
+      c(EI, IE, EE),
+      ~ scales::percent(.x, accuracy = .1)
+    )
+  )
+
+knitr::kable(
+  df,
+  col.names = required_cols,
+  format = "html"
+) %>%
+  kableExtra::kable_styling(
+    bootstrap_options = c("bordered", "striped"),
+    full_width = TRUE,
+    font_size = 14
+  )
+
+```

@@ -12,6 +12,11 @@ output:
     toc_depth: 4
     css: "styles.css"
 ---
+
+```{r setup, include=FALSE}
+source(here::here("R", "setup.R"))
+```
+
 # MRM Versions
 
 Model versions are produced to support planning activities that require updates to assumptions, data inputs, or transportation projects. Each model version reflects a defined set of changes and is documented to ensure transparency, reproducibility, and compliance with federal and state requirements.
@@ -94,9 +99,6 @@ Key updates from previous model:
 ### Project Table
 
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
-library(readxl)
-library(DT)
-library(dplyr)
 # Load and prepare project data
 data_project <- read_excel("C:/MRM/docs/other/xlsx/MRM25v3_Projects.xlsx") %>%
   mutate(

@@ -13,6 +13,9 @@ output:
     css: "styles.css"
 ---
 
+```{r setup, include=FALSE}
+source(here::here("R", "setup.R"))
+```
 
 ## Tour Purpose
 Person tours made by residents of the region make up the majority of the tours in the MRM. The residential tours are further stratified by the principal purpose of the tour. Except in the case of At-Work (ATW) tours, which begin and end at the workplace, all internal tours originate at home. Unlike in a trip-based model, there are no non-home-based tours other than ATWs. There are six person-tour purposes, listed below in order of precedence (e.g. if a person makes a tour that includes both a primary work and a shopping destination, the tour would be a HBW tour with a stop for shopping). 
@@ -37,11 +40,6 @@ The sections below provide the relevant statistics for each model.
 
 ### Work Tours
 The number of workers, frequency of school tours, and other relevant household characteristics influence the probability of making work tours. As workers and school tours increase, the probability of making work tours increase. Likewise, households which are larger in size and/ or located in rural areas are associated with greater work tour frequency. However, households with children tend to make less work tours, while those in the lowest income category and/or with only one worker present are significantly less likely to make two or more work tours.
-
-```{r setup, include=FALSE}
-library(knitr)
-library(kableExtra)
-```
 
 ```{r,echo=FALSE, warning=FALSE, message=FALSE}
 

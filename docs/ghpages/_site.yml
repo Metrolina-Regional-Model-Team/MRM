@@ -24,10 +24,8 @@ navbar:
   left:
     - text: "Databases"
       menu:
-        - text: "TAZs"
-          href: 1_taz.html
         - text: "Land Use"
-          href: 1_land_use.html
+          href: 1_landuse.html
         - text: "Networks"
           href: 1_networks.html
         - text: "Transit"
@@ -56,6 +54,10 @@ navbar:
          href: 4_assignment.html
        - text: "Feedback"
          href: 4_feedback.html
+       - text: "Trucks"
+         href: 4_trucks.html
+       - text: "Externals"
+         href: 4_externals.html
        - text: "Validation"
          href: 4_validation.html
     - text: "Model Versions"

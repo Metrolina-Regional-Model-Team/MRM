@@ -13,13 +13,13 @@ output:
     css: "styles.css"
 ---
 
+```{r setup, include=FALSE}
+source(here::here("R", "setup.R"))
+```
+
 The MRM uses a variety of data sources and survey data to provide valuable insights into travel behavior, preferences, and socio-demographic factors. The 2020 Census included the collection of new travel behavior data as well as building on previously collected data. Tour frequency, destination choice, and time of day models are calibrated based on data collected in the 2023 Household Travel Survey. The mode choice component of the model is calibrated based on data collected in the 2023 Household Travel Survey and the 2022 Transit On-Board Survey. The table below  shows the major sources for data in the MRM, along with the years collected and developed.
 
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
-
-library(knitr)
-library(kableExtra)
-library(scales)
 
 data_source <- data.frame(
   "Data Source" = c("U.S. Decennial Census", 

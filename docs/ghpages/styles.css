@@ -1,3 +1,6 @@
+#se-data-tables > h2 {
+  display: none;
+}
 
 /* Bold all headers */
 h1, h2, h3, h4 {

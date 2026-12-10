@@ -14,6 +14,10 @@ output:
 ---
 
 
+```{r setup, include=FALSE}
+source(here::here("R", "setup.R"))
+```
+
 ## MRM Household Synthesis 
 The MRM creates a synthetic list of households in the region based on Census and survey data. The synthesized households are stratified by four key household attributes: size (1-5+), income group, life cycle (retired, with children, other—no retirees or children), and workers (0-3+). There are four income groups (lowest 10% of region, low-middle 15%, high-middle 25%, and high 50%).
 
@@ -42,13 +46,6 @@ For example, for a zone with an average household size of 2, the percentage of h
 * 5+person: .04 (light green curve)
 
 <br>
-```{r setup, echo=FALSE, warning=FALSE, message=FALSE}
-library(readxl)
-library(tidyr)
-library(plotly)
-library(ggplot2)
-library(kableExtra)
-```
 
 **Households by Average Size**
 ```{r fig_size, echo=FALSE, message=FALSE}

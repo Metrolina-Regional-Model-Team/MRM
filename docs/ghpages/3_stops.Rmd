@@ -13,6 +13,10 @@ output:
     css: "styles.css"
 ---
 
+```{r setup, include=FALSE}
+source(here::here("R", "setup.R"))
+```
+
 The Tour Frequency and Tour Destination Choice steps estimate the start and end locations for each round-trip tour. The next step is to determine how many stops are made from origin to destination and from destination to origin for each individual tour. No separate estimate is made for the purpose of those intermediate stops; it is assumed that they are all for shopping or other such purposes (personal business, social, recreational, etc). In the context of this model, the specific purpose of those stops is not important. 
 
 
@@ -28,11 +32,6 @@ The Stop Location (SL) model is similar to the Destination Choice model in that 
 ### Work Stops
 
 Work stops are sensitive to things like higher income (income = 4), the presence of kids (life cycle = 2), if the tour mode is HOV, and the amount of retail near the home. In the AP direction, making more work tours in a day reduces the likelihood of making an intermediate stop in the AP direction on each tour, which is an intuitive result. 
-
-```{r setup, include=FALSE}
-library(knitr)
-library(kableExtra)
-```
 
 #### PA
 ```{r,echo=FALSE, warning=FALSE, message=FALSE}

@@ -13,16 +13,16 @@ output:
     css: "styles.css"
 ---
 
+```{r setup, include=FALSE}
+source(here::here("R", "setup.R"))
+```
+
 In addition to the calibration checks performed for each submodel, where model performance is compared back to the survey used to estimate it, the final results are also compared to independent data sources not used in estimation. This is the validation set. Caliper used traffic counts and observed transit ridership to validate that the estimated models did a good job predicting conditions in 2022 (the base year). 
 
 The table below shows the model link volumes compared to traffic counts by volume group. Percent difference and percent root mean square error (%RMSE) all look great. While the percent difference for the 100000+ category looks low, there are only 2 counts and low volume. This means that even small differences look larger in percentage terms. 
 
 ### Model Comparison
 ```{r,echo=FALSE, warning=FALSE, message=FALSE}
-
-library(kableExtra)
-library(scales)
-library(dplyr)
 
 # Create the data frame
 data <- data.frame(

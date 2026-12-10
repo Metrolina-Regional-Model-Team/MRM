@@ -12,6 +12,11 @@ output:
     toc_depth: 4
     css: "styles.css"
 ---
+
+```{r setup, include=FALSE}
+source(here::here("R", "setup.R"))
+```
+
 The mode choice model within the MRM is a nested logit model, with the basic form of the logit model that has “N” modes, is represented by the following equation: 
 
 $$
@@ -38,12 +43,6 @@ In the context of application, the tour mode choice model is applied after the t
 The survey records were scanned for frequency of observations, shown in the table below:
 
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
-
-library(knitr)
-library(kableExtra)
-library(scales)
-library(dplyr)
-library(png)
 
 data <- data.frame(
   Mode = c("SOV", "HOV2", "HOV3", "Walk", "Bike", "Walk Bus", "Walk Rail (Premium)", "Drive Bus", "Drive Rail (Premium)", "School Bus", "Taxi", "TNC", "LD passenger", "Micromobility", "Missing", "Total Observations"),

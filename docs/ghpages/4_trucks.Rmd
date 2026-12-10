@@ -1,0 +1,133 @@
+---
+title: "Commercial Vehicles and Trucks"
+output:
+  html_document:
+    theme: cosmo
+    highlight: tango
+    toc: true
+    toc_float:
+      collapsed: false
+      smooth_scroll: true
+      number_sections: false
+    toc_depth: 4
+    css: "styles.css"
+---
+
+```{r setup, include=FALSE}
+source(here::here("R", "setup.R"))
+```
+
+The MRM uses a traditional four-step approach to modeling commercial vehicles. There are three commercial vehicle types: commercial autos, vans, and pickups (COM), Medium trucks (MTK), and Heavy trucks (HTK).  These classes are defined using the federal vehicle classification.
+
+* COM - Classes 1-3 (passenger cars and light trucks with 2 axles and 4 tires; includes most parcel delivery trucks, service personnel, tradesmen, craftsmen, government vehicles, and all light vehicles not used for personal transportation)
+* MTK - Classes 5-7 (trucks with 2 axles, and 6 tires; includes some delivery trucks, single-unit trucks, large vans, etc.)
+* HTK - Classes 8-13 (trucks with 3 or more axles; includes most heavy-duty trucks and tractor-trailers)
+
+## Trip Rates
+As there has not been a recent commercial vehicle survey in the Metrolina region, a comparative analysis of legacy MRM rates vs. rates developed for the Triangle Regional Model (TRMG2) was performed.  The rates were further adjusted by comparing link flows to vehicle classification counts and to StreetLight data.  The final rates are shown below.
+
+**Truck Attraction Rates**
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+df <- readxl::read_excel(
+  here::here("C:/MRM/docs/data/input/master_tables.xlsx"),
+  sheet = "truck_rates"
+)
+
+required_cols <- c("Variable", "COM", "MTK", "HTK")
+stopifnot(all(required_cols %in% names(df)))
+
+knitr::kable(
+  df,
+  col.names = c("Variable", "COM", "MTK", "HTK"),
+  digits = 3,
+  format = "html"
+) %>%
+  kableExtra::kable_styling(
+    bootstrap_options = c("bordered", "striped"),
+    full_width = TRUE,
+    font_size = 14
+  )
+
+```
+
+Area type was also found to affect trip rates of commercial vehicles.  The following area type factors are applied to the above attraction rates.
+
+**Truck Area Type Factors**
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+df <- readxl::read_excel(
+  here::here("C:/MRM/docs/data/input/master_tables.xlsx"),
+  sheet = "truck_area_rates"
+)
+
+required_cols <- c("Area Type", "COM", "MTK", "HTK")
+stopifnot(all(required_cols %in% names(df)))
+
+knitr::kable(
+  df,
+  col.names = c("Area Type", "COM", "MTK", "HTK"),
+  digits = 3,
+  format = "html"
+) %>%
+  kableExtra::kable_styling(
+    bootstrap_options = c("bordered", "striped"),
+    full_width = TRUE,
+    font_size = 14
+  )
+
+```
+
+## Time of Day
+Time of day factors were developed using legacy MRM inputs, vehicle classification counts, and StreetLight data.  The factors are shown below.  
+
+**Truck Time of Day Factors**
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+df <- readxl::read_excel(
+  here::here("C:/MRM/docs/data/input/master_tables.xlsx"),
+  sheet = "truck_tod_rates"
+)
+
+required_cols <- c("Vehicle Type", "AM", "MD","PM", "NT")
+stopifnot(all(required_cols %in% names(df)))
+
+knitr::kable(
+  df,
+  col.names = c("Vehicle Type", "AM", "MD","PM", "NT"),
+  digits = 3,
+  format = "html"
+) %>%
+  kableExtra::kable_styling(
+    bootstrap_options = c("bordered", "striped"),
+    full_width = TRUE,
+    font_size = 14
+  )
+
+```
+
+Directionality factors are not calculated for commercial vehicles and trucks. Instead, they are assumed to be evenly split by direction.
+
+## Distribution
+Commercial vehicle and truck trips are distributed among zones using a gravity model. Frictions factors were updated for the MRM25 model using Streetlight data.  Assigned volumes were then compared to available vehicle classification counts.  The table below shows the resulting average commercial vehicle trip lengths in the base year model.
+
+**Truck Distribution (Base Year)**
+```{r, echo=FALSE, warning=FALSE, message=FALSE}
+df <- readxl::read_excel(
+  here::here("C:/MRM/docs/data/input/master_tables.xlsx"),
+  sheet = "truck_distribution"
+)
+
+required_cols <- c("Class", "Average Time (min)",	"Average Distance (mi)")
+stopifnot(all(required_cols %in% names(df)))
+
+knitr::kable(
+  df,
+  col.names = c("Class", "Average Time (min)",	"Average Distance (mi)"),
+  digits = 3,
+  format = "html"
+) %>%
+  kableExtra::kable_styling(
+    bootstrap_options = c("bordered", "striped"),
+    full_width = TRUE,
+    font_size = 14
+  )
+
+```

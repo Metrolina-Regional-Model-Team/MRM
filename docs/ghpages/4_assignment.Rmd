@@ -13,6 +13,10 @@ output:
     css: styles.css
 ---
 
+```{r setup, include=FALSE}
+source(here::here("R", "setup.R"))
+```
+
 ## Highway
 The traffic assignment process for the MRM is a multi-class “user equilibrium” assignment, which is a multipath procedure where vehicle trips are loaded from origin to destination through an iterative process. During each iteration, the trips for each origin-destination TAZ pair are assigned to a single shortest path along the network. The loadings from the iterations are weighted in a manner that results, at convergence, in the travel times along all paths being equal. This ensures that no driver could improve the travel time by changing the path. The MRM allows up to 250 iterations to ensure each assignment reaches the set convergence of 0.0001. As part of the assignment, the trip tables are assigned to the network. 
 
@@ -41,10 +45,6 @@ Trip tables from three sources are brought together for the assignment. The mode
 Carpool trips are divided into 2 person carpools and 3 or more person carpools during mode choice.  The number of 3+ carpools must be “assigned” an average number of persons per car. An average 3+ carpool size is calculated for each trip purpose based on the 2023 household travel survey . 
 
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
-library(knitr)
-library(kableExtra)
-library(scales)
-
 data <- data.frame(
   Purpose = c("HBW", "HBO", "HBU", "HBSch", "HBS", "ATW"),
   Number_of_Persons = c("3.560 persons", "3.560 persons", "3.360 persons", "3.560 persons", "3.560 persons", "3.660 persons")
@@ -120,10 +120,6 @@ Where:
 
 Different functionally classified roads are known to have different alpha and beta coefficients which describe the interaction between travel behavior, congestion, and speed on a particular corridor. ### Function Calibration Parameters
 
-```{r setup, include=FALSE}
-library(knitr)
-library(kableExtra)
-```
 
 ```{r,echo=FALSE, warning=FALSE, message=FALSE}
 

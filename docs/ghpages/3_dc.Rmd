@@ -12,7 +12,10 @@ output:
     toc_depth: 4
     css: "styles.css"
 ---
- 
+
+```{r setup, include=FALSE}
+source(here::here("R", "setup.R"))
+```
 
 Destination Choice is the second step in the model process. During the tour frequency model step, the number of tours by purpose each household makes was determined. In the destination choice step, the primary destination zone for each tour is identified.  
 
@@ -33,11 +36,6 @@ The following tables presents the estimation results for destination choice acro
 #### Work Tours
 
 ```{r, echo=FALSE, warning=FALSE, message=FALSE}
-library(knitr)
-library(kableExtra)
-library(scales)
-library(dplyr)
-
 data <- data.frame(
   Variable = c("Size: Ln(Total Employment)", "Auto Time", "CBD Dummy (Income 1-3)", "CDB Dummy (Income 4)", 
                "IntraZonal (Income 1-3)", "IntraZonal (Income 4)", "IntraCounty (Income 1-3)", 
