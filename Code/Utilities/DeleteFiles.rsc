@@ -11,9 +11,9 @@ dBox "Scenario Output Cleanup" (Args) center, center, 92, 17 Title: "Scenario Ou
     init do
         static action_list, action_index
 
-        action_list = {"Lite", "Medium"}
+        action_list = {"Final Results", "Essential Files"}
 
-        EnableItem("Model Output Profile")
+        EnableItem("Keep")
         METDir = Args.[MET Directory]
     enditem
 
@@ -27,14 +27,14 @@ dBox "Scenario Output Cleanup" (Args) center, center, 92, 17 Title: "Scenario Ou
     enditem
 
     // Select files to be deleted
-    Popdown Menu "Model Output Profile" 1, 3, 15 Prompt: "Model Output Profile" 
+    Popdown Menu "Keep" 1, 3, 15 Prompt: "Keep" 
         List: action_list Variable: action_index do
         if action_index = 1 then typehelp = "Retains the scenario network, forecasted traffic volumes from the final assignment iteration, socioeconomic data, TAZ files, and summary reports. Intermediate assignment iterations and diagnostic outputs are removed."
 		else typehelp = "Retains the scenario network, forecasted traffic volumes from the final assignment, socioeconomic data, TAZ files, summary reports, OD matrices, and other supporting files needed for running analysis tools and post-processing."
     enditem 
 
 
-    Button After, Same, 12, 1 Prompt: "Delete Files" do
+    Button After, Same, 8, 1 Prompt: "Run" do
         RunMacro("Delete Folder and Files", scen_dir, action_index)
         ShowMessage("A slim verison of Model output has been created.")
 	return(1)
@@ -71,7 +71,7 @@ Macro "Delete Folder and Files" (scen_dir, action_index)
         Skims_dir = scen_dir + "\\Skims"
         TD_dir = scen_dir + "\\TD"
 
-        TG_dir = scen_dir + "\\TG" //TG folder will be deleted for Lite version, but retained for Medium version
+        TG_dir = scen_dir + "\\TG" //TG folder will be deleted for Final Results version, but retained for Essential Files version
         TOD2_dir = scen_dir + "\\TOD2"
         TourModeSplit_dir = scen_dir + "\\TourModeSplit"
 
@@ -111,7 +111,7 @@ Macro "Delete Folder and Files" (scen_dir, action_index)
         Skims_dir = scen_dir + "\\Skims"
         TD_dir = scen_dir + "\\TD"
 
-        //TG_dir = scen_dir + "\\TG" //TG folder will be deleted for Lite version, but retained for Medium version
+        //TG_dir = scen_dir + "\\TG" //TG folder will be deleted for Final Results version, but retained for Essential Files version
         TOD2_dir = scen_dir + "\\TOD2"
         TourModeSplit_dir = scen_dir + "\\TourModeSplit"
 
