@@ -17,10 +17,10 @@ Macro "Skimming" (Args)
         else "false"
 
     if first_iter then do
-        RunMacro("HwySkim_Free", Args)
+        //RunMacro("HwySkim_Free", Args)
         RunMacro("Prepare_Transit_Files", Args)
     end
-    RunMacro("HwySkim_Peak", Args)
+    /*RunMacro("HwySkim_Peak", Args)
     RunMacro("FillParkCost", Args)
     RunMacro("AutoSkims_Free", Args)
     RunMacro("AutoSkims_Peak", Args)
@@ -38,7 +38,7 @@ Macro "Skimming" (Args)
         RunMacro("Reg_OPBusW", Args)
         RunMacro("Reg_OPBusD", Args)
         RunMacro("Reg_OPBusDrop", Args)
-    end
+    end*/
     return(1)
 endmacro
 

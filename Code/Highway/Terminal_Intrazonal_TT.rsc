@@ -27,32 +27,56 @@ Macro "Terminal_Intrazonal_TT" (Args, TermTimeFile, SPMATFile, SPMATCoreName, Pe
 
 	// Open SPMAT
 	// on error, notfound goto badspmat
-	SPMATMtx = OpenMatrix(SPMATFile, "True")
+	/*SPMATMtx = OpenMatrix(SPMATFile, "True")
 	SPMATNdx = GetMatrixIndex(SPMATMtx)
 	SPMATCore = CreateMatrixCurrency(SPMATMtx, SPMATCoreName, SPMATNdx[1], SPMATNdx[2],)
 
 	Row_labels = GetMatrixIndexIDs(SPMATMtx, SPMATNdx[1])
+	NumTAZ = Row_labels.length*/
+	
+	SPMATMtx = CreateObject("Matrix", SPMATFile)
+	SPMATNdx = SPMATMtx.GetIndexNames(Null) //Null gets both row and column index names
+	//SPMATNdxr = SPMATMtx.GetIndexNames("row")
+	//SPMATNdxc = SPMATMtx.GetIndexNames("column")
+	
+	//ShowArray(SPMATNdx[1]) //for diagnostic
+	//ShowArray(SPMATNdx[2]) //for diagnostic
+	SPMATCore = CreateMatrixCurrency(SPMATMtx.GetMatrixHandle(), SPMATCoreName, SPMATNdx[1][1], SPMATNdx[2][1],)
+	Row_labels = SPMATMtx.GetVector({Core: SPMATCoreName, Index: "Row"})
 	NumTAZ = Row_labels.length
-
+	ShowMessage("Number of TAZs: " + String(NumTAZ))
 	// Area type file (written by Area_Type macro)
 	// on error, notfound goto badatype
-	ATFile = Dir + "\\TAZ_ATYPE.asc"
-	ATView = OpenTable("ATView", "FFA", {ATFile, })
+	//ATFile = Dir + "\\TAZ_ATYPE.asc"
+	ATFile = Dir + "\\TAZ_ATYPE.bin"
+	//ATView = OpenTable("ATView", "FFA", {ATFile, })
+	AT_tbl = CreateObject("Table", ATFile)
+	//SPMATMtx.View() //for diagnostic
 
 	// open new matrix - get core labels (xref to ATYPE and SPMAT
 	// on error, notfound goto badTTIntraFile
-	TermTimeMtx = OpenMatrix(TermTimeFile, "True")
+	/*TermTimeMtx = OpenMatrix(TermTimeFile, "True")
 	TermTimeCore = CreateMatrixCurrency(TermTimeMtx, PeakFree, "Rows", "Columns",)
 	TermTimeNdx = GetMatrixIndex(TermTimeMtx)
-	Row_labels2 = GetMatrixIndexIDs(TermTimeMtx, TermTimeNdx[1])
+	Row_labels2 = GetMatrixIndexIDs(TermTimeMtx, TermTimeNdx[1])*/
 	
+	TermTimeMtx = CreateObject("Matrix", TermTimeFile)
+	TermTimeCore = CreateMatrixCurrency(TermTimeMtx.GetMatrixHandle(), PeakFree, "Rows", "Columns",)
+	TermTimeNdx  = TermTimeMtx.GetIndexNames(Null)
+	Row_labels2 = TermTimeMtx.GetVector({Core:  PeakFree, Index: "Row"})
+
 	// on error, notfound default
 
 	// Area type file into vectors
 	//	vTAZ = GetDataVector(ATView + "|", "ZONE", {{"Sort Order", {"ZONE", "Ascending"}}, {"Match Matrix Index", {{"Row", "True"}, TermTimeMtx, TermTimeCore}}})  didn't work
-	aTAZAT = GetDataVectors(ATView + "|", {"ZONE", "ATYPE"}, {{"Sort Order", {{"ZONE", "Ascending"}}}})
+	/*aTAZAT = GetDataVectors(ATView + "|", {"ZONE", "ATYPE"}, {{"Sort Order", {{"ZONE", "Ascending"}}}})
 	ATTAZ = aTAZAT[1]
-	ATYPE  = aTAZAT[2]
+	ATYPE  = aTAZAT[2]*/
+	aTAZAT = AT_tbl.GetDataVectors({FieldNames: {"ZONE", "ATYPE"}}, {{"Sort Order", {{"ZONE", "Ascending"}}}})
+
+	// Retrieve vectors by field name
+	ATTAZ = aTAZAT.ZONE
+	ATYPE = aTAZAT.ATYPE
 
 	// Terminal time at origin of trip (this creates a vector)
 	OrigMinutes = if (ATYPE = 1) then MinDelay[1] 
@@ -76,16 +100,19 @@ Macro "Terminal_Intrazonal_TT" (Args, TermTimeFile, SPMATFile, SPMATCoreName, Pe
 		TermMinutes = OrigMinutes + DestMinutes
 		
 		//set intrazonal time : ((average of shortest 3 times) / 2) + OrigMinutes
-		ttime_v = GetMatrixVector(SPMATCore, {{"Row", ATTAZ[i]}})		
+		//ttime_v = GetMatrixVector(SPMATCore, {{"Row", ATTAZ[i]}})	
+		ttime_v = SPMATMtx.GetVector({Core: SPMATCoreName,Row: ATTAZ[i]})	
 		sorted_tt = SortVector(ttime_v, {{"Omit Missing", "True"}})		//sort to pull the 3 shortest times			
 		intraterm_v[i] = ((sorted_tt[1] + sorted_tt[2] + sorted_tt[3]) / 6) + DestMinutes  //DestMinutes = OrigMinutes[i]
 		
 		//go ahead and set intra term for all, and will reset diagonals (intrazonal) after loop is complete
-		SetMatrixVector(TermTimeCore, TermMinutes, {{"Row", ATTAZ[i]}})
+		TermTimeMtx.SetVector({Core: PeakFree,Vector: TermMinutes, Row: ATTAZ[i]})
+		//SetMatrixVector(TermTimeCore, TermMinutes, {{"Row", ATTAZ[i]}})
 	end
-	SetMatrixVector(TermTimeCore, intraterm_v, {{"Diagonal"}})
+	TermTimeMtx.SetVector({Core: PeakFree, Vector: TermMinutes, Diagonal: "true"})
+	//SetMatrixVector(TermTimeCore, intraterm_v, {{"Diagonal"}})
 		
-	CloseView(ATView)
+	//CloseView(ATView)
 
 	goto done
 
