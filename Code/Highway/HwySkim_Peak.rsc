@@ -41,9 +41,10 @@ Macro "HwySkim_Peak" (Args)
 	TemplateMat = null
 	templatecore = null
 
-	TemplateMat = OpenMatrix(METDir + "\\TAZ\\Matrix_template.mtx", "True")
-	templatecore = CreateMatrixCurrency(TemplateMat, "Table", "Rows", "Columns", )
-
+	/*TemplateMat = OpenMatrix(METDir + "\\TAZ\\Matrix_template.mtx", "True")
+	templatecore = CreateMatrixCurrency(TemplateMat, "Table", "Rows", "Columns", )*/
+	TemplateMat = CreateObject("Matrix", METDir + "\\TAZ\\Matrix_Template.mtx")
+	templatecore = TemplateMat.GetCore("Table")
 
 //Build Highway Network
 	Opts = null
@@ -110,21 +111,30 @@ Macro "HwySkim_Peak" (Args)
 
 	//create new matrices for intrazonal + terminal times  
 	TermIntraFile = Dir + "\\AutoSkims\\Terminal_IntraZonalTT_Peak.mtx"
-	CopyMatrixStructure({templatecore}, 
+	/*CopyMatrixStructure({templatecore}, 
 			{{"File Name", TermIntraFile},
 			 {"Label", "IntraTerm_Peak"},
  			 {"File Based", "Yes"},
 			 {"Tables", {"Peak"}},
-			 {"Operation", "Union"}})
+			 {"Operation", "Union"}})*/
+
+	TemplateMat.CloneMatrixStructure({MatrixFile: TermIntraFile,
+							MatrixLabel: "IntraTerm_Peak",
+							CloneSource: templatecore,  	
+							Matrices: {"Peak"}})
 
 	TTHwyFile = Dir + "\\Skims\\TThwy_Peak.mtx"
-	CopyMatrixStructure({templatecore}, 
+	/*CopyMatrixStructure({templatecore}, 
 			{{"File Name", TTHwyFile},
 			 {"Label", "TThwy_Peak"},
 			 {"File Based", "Yes"},
 			 {"Tables", {"TotalTT"}},
-			 {"Operation", "Union"}})
+			 {"Operation", "Union"}})*/
 
+	TemplateMat.CloneMatrixStructure({MatrixFile: TTHwyFile,
+							MatrixLabel: "TThwy_Peak",
+							CloneSource: templatecore,  	
+							Matrices: {"TotalTT"}})
 
 	//Call Terminal_IntrazonalTT to create file 
 	SPMATFile = Dir + "\\Skims\\SPMAT_Peak.mtx"
@@ -142,20 +152,37 @@ Macro "HwySkim_Peak" (Args)
 	//***********************************************************************************
 	// write TTHwy
 	//**********************************************************************************
-	IM1 = OpenMatrix(Dir + "\\Skims\\SPMAT_peak.mtx", "True")
+	/*IM1 = OpenMatrix(Dir + "\\Skims\\SPMAT_peak.mtx", "True")
 	IM2 = OpenMatrix(Dir + "\\AutoSkims\\Terminal_IntrazonalTT_Peak.mtx", "True")
 	OM =  Openmatrix(Dir + "\\Skims\\TThwy_Peak.mtx", "True")
 	ic1 = CreateMatrixCurrency(IM1, "TTPkAssn* (Skim)", "Origin", "Destination",)
 	ic2 = CreateMatrixCurrency(IM2, "Peak", "Rows", "Columns",)
-	oc1 = CreateMatrixCurrency(OM, "TotalTT", "Rows", "Columns",)
+	oc1 = CreateMatrixCurrency(OM, "TotalTT", "Rows", "Columns",)*/
 
-	MatrixOperations(oc1, {ic1, ic2}, {1,1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})
-	IM1 = null
-	IM2 = null
-	OM = null
+	IM1 = CreateObject("Matrix", Dir + "\\Skims\\SPMAT_peak.mtx")
+	IM2 = CreateObject("Matrix", Dir + "\\AutoSkims\\Terminal_IntrazonalTT_Peak.mtx")
+	OM =  CreateObject("Matrix", Dir + "\\Skims\\TThwy_Peak.mtx")
+
+	ic1 = IM1.GetCore("TTPkAssn* (Skim)")
+	ic2 = IM2.GetCore("Peak")
+	oc1 = OM.GetCore("TotalTT")
+
+	oc1 := nz(ic1) + nz(ic2) //nz() = treat missing as 0, same as "Force Missing", "No"
+
+	/*ic1 = CreateMatrixCurrency(IM1.GetMatrixHandle(), "TTPkAssn* (Skim)", "Origin", "Destination",)
+	ic2 = CreateMatrixCurrency(IM2.GetMatrixHandle(), "Peak", "Rows", "Columns",)
+	oc1 = CreateMatrixCurrency(OM.GetMatrixHandle(), "TotalTT", "Rows", "Columns",)
+
+	MatrixOperations(oc1, {ic1, ic2}, {1,1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})*/
+
+	// Clear currencies first
 	ic1 = null
 	ic2 = null
 	oc1 = null
+	// Then clear matrix objects
+	IM1 = null
+	IM2 = null
+	OM = null
 
 
 
