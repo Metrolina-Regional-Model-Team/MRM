@@ -41,10 +41,10 @@ Macro "Terminal_Intrazonal_TT" (Args, TermTimeFile, SPMATFile, SPMATCoreName, Pe
 	
 	//ShowArray(SPMATNdx[1]) //for diagnostic
 	//ShowArray(SPMATNdx[2]) //for diagnostic
-	SPMATCore = CreateMatrixCurrency(SPMATMtx.GetMatrixHandle(), SPMATCoreName, SPMATNdx[1][1], SPMATNdx[2][1],)
+	//SPMATCore = CreateMatrixCurrency(SPMATMtx.GetMatrixHandle(), SPMATCoreName, SPMATNdx[1][1], SPMATNdx[2][1],)
 	Row_labels = SPMATMtx.GetVector({Core: SPMATCoreName, Index: "Row"})
 	NumTAZ = Row_labels.length
-	ShowMessage("Number of TAZs: " + String(NumTAZ))
+	//ShowMessage("Number of TAZs: " + String(NumTAZ)) //for diagnostic
 	// Area type file (written by Area_Type macro)
 	// on error, notfound goto badatype
 	//ATFile = Dir + "\\TAZ_ATYPE.asc"
@@ -61,7 +61,7 @@ Macro "Terminal_Intrazonal_TT" (Args, TermTimeFile, SPMATFile, SPMATCoreName, Pe
 	Row_labels2 = GetMatrixIndexIDs(TermTimeMtx, TermTimeNdx[1])*/
 	
 	TermTimeMtx = CreateObject("Matrix", TermTimeFile)
-	TermTimeCore = CreateMatrixCurrency(TermTimeMtx.GetMatrixHandle(), PeakFree, "Rows", "Columns",)
+	//TermTimeCore = CreateMatrixCurrency(TermTimeMtx.GetMatrixHandle(), PeakFree, "Rows", "Columns",)
 	TermTimeNdx  = TermTimeMtx.GetIndexNames(Null)
 	Row_labels2 = TermTimeMtx.GetVector({Core:  PeakFree, Index: "Row"})
 
@@ -106,10 +106,10 @@ Macro "Terminal_Intrazonal_TT" (Args, TermTimeFile, SPMATFile, SPMATCoreName, Pe
 		intraterm_v[i] = ((sorted_tt[1] + sorted_tt[2] + sorted_tt[3]) / 6) + DestMinutes  //DestMinutes = OrigMinutes[i]
 		
 		//go ahead and set intra term for all, and will reset diagonals (intrazonal) after loop is complete
-		TermTimeMtx.SetVector({Core: PeakFree,Vector: TermMinutes, Row: ATTAZ[i]})
+		TermTimeMtx.SetVector({Core: PeakFree, Vector: TermMinutes, Row: ATTAZ[i]})
 		//SetMatrixVector(TermTimeCore, TermMinutes, {{"Row", ATTAZ[i]}})
 	end
-	TermTimeMtx.SetVector({Core: PeakFree, Vector: TermMinutes, Diagonal: "true"})
+	TermTimeMtx.SetVector({Core: PeakFree, Vector: intraterm_v, Diagonal: "true"})
 	//SetMatrixVector(TermTimeCore, intraterm_v, {{"Diagonal"}})
 		
 	//CloseView(ATView)
@@ -150,12 +150,13 @@ Macro "Terminal_Intrazonal_TT" (Args, TermTimeFile, SPMATFile, SPMATCoreName, Pe
 	SPMATFile = null
 	SPMATMtx = null
 	SPMATNdx = null
-	SPMATCore = null
+	//SPMATCore = null
 	Row_labels = null
 	OutFile = null
 	TermTimeMtx = null
-	TermTimeCore = null
+	//TermTimeCore = null
 	Row_labels2 = null
+	AT_tbl = null
 	on error default
 	datentime = GetDateandTime()
 

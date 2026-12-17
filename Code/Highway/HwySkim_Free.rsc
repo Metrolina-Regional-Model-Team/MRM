@@ -40,8 +40,8 @@ Macro "HwySkim_Free" (Args)
 
 	//TemplateMat = OpenMatrix(METDir + "\\TAZ\\Matrix_Template.mtx", "True")
 	TemplateMat = CreateObject("Matrix", METDir + "\\TAZ\\Matrix_Template.mtx")
-	templatecore = CreateMatrixCurrency(TemplateMat.GetMatrixHandle(), "Table", "Rows", "Columns", ) //TemplateMat is an object now but CreateMatrixCurrency can only be used with Matrix Handle
-
+	//templatecore = CreateMatrixCurrency(TemplateMat.GetMatrixHandle(), "Table", "Rows", "Columns", ) //TemplateMat is an object now but CreateMatrixCurrency can only be used with Matrix Handle
+	templatecore = TemplateMat.GetCore("Table")
 
 //Build Highway Network
 	Opts = null
@@ -111,21 +111,30 @@ Macro "HwySkim_Free" (Args)
 // total travel time (inter + intra + terminal) for distribution 
 
 	TermIntraFile = Dir + "\\AutoSkims\\Terminal_IntraZonalTT_Free.mtx"
-	CopyMatrixStructure({templatecore}, 
+	/*CopyMatrixStructure({templatecore}, 
 			{{"File Name", TermIntraFile},
 			 {"Label", "IntraTerm_Free"},
  			 {"File Based", "Yes"},
 			 {"Tables", {"Free"}},
-			 {"Operation", "Union"}})
+			 {"Operation", "Union"}})*/
+
+	TemplateMat.CloneMatrixStructure({MatrixFile: TermIntraFile,
+							MatrixLabel: "IntraTerm_Free",
+							CloneSource: templatecore,  	
+							Matrices: {"Free"}})
 
 	TTHwyFile = Dir + "\\Skims\\TThwy_Free.mtx"
-	CopyMatrixStructure({templatecore}, 
+	/*CopyMatrixStructure({templatecore}, 
 			{{"File Name", TTHwyFile},
 			 {"Label", "TThwy_Free"},
 			 {"File Based", "Yes"},
 			 {"Tables", {"TotalTT"}},
-			 {"Operation", "Union"}})
+			 {"Operation", "Union"}})*/
 
+	TemplateMat.CloneMatrixStructure({MatrixFile: TTHwyFile,
+							MatrixLabel: "TThwy_Free",
+							CloneSource: templatecore,  	
+							Matrices: {"TotalTT"}})
 
 	//Call Terminal_IntrazonalTT to create file 
 	SPMATFile = Dir + "\\Skims\\SPMAT_Free.mtx"
@@ -152,11 +161,16 @@ Macro "HwySkim_Free" (Args)
 	IM1 = CreateObject("Matrix", Dir + "\\Skims\\SPMAT_free.mtx")
 	IM2 = CreateObject("Matrix", Dir + "\\AutoSkims\\Terminal_IntrazonalTT_Free.mtx")
 	OM =  CreateObject("Matrix", Dir + "\\Skims\\TThwy_Free.mtx")
-	ic1 = CreateMatrixCurrency(IM1.GetMatrixHandle(), "TTFree* (Skim)", "Origin", "Destination",)
+	/*ic1 = CreateMatrixCurrency(IM1.GetMatrixHandle(), "TTFree* (Skim)", "Origin", "Destination",)
 	ic2 = CreateMatrixCurrency(IM2.GetMatrixHandle(), "Free", "Rows", "Columns",)
-	oc1 = CreateMatrixCurrency(OM.GetMatrixHandle(), "TotalTT", "Rows", "Columns",)
+	oc1 = CreateMatrixCurrency(OM.GetMatrixHandle(), "TotalTT", "Rows", "Columns",)*/
+	ic1 = IM1.GetCore("TTFree* (Skim)")
+	ic2 = IM2.GetCore("Free")
+	oc1 = OM.GetCore("TotalTT")
+
+	oc1 := nz(ic1) + nz(ic2) //nz() = treat missing as 0, same as "Force Missing", "No"
 	
-	MatrixOperations(oc1, {ic1, ic2}, {1,1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})
+	//MatrixOperations(oc1, {ic1, ic2}, {1,1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})
 	
 	// Clear currencies first
 	ic1 = null
