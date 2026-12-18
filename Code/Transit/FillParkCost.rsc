@@ -24,11 +24,12 @@ Macro "FillParkCost" (Args)
  
     RunMacro("TCB Init")
 
-    base_file= METDir + "\\TAZ\\Parking_Cost_Base06.dbf"
+    //base_file= METDir + "\\TAZ\\Parking_Cost_Base06.dbf"
+    base_file= METDir + "\\TAZ\\Parking_Cost_Base06.bin"
 	exist = GetFileInfo(base_file)
 	if exist = null
 		then do
-            Throw("FillParkCost: ERROR! \\TAZ\\Parking_Cost_Base06.dbf not found")
+            Throw("FillParkCost: ERROR! \\TAZ\\Parking_Cost_Base06.bin not found")
 			// Throw("FillParkCost: ERROR! \\TAZ\\Parking_Cost_Base06.dbf not found")
 			// AppendToLogFile(2, "FillParkCost: ERROR! \\TAZ\\Parking_Cost_Base06.dbf not found")
 			// FillParkCostOK = 0
@@ -37,7 +38,7 @@ Macro "FillParkCost" (Args)
 
     // -- create a table to store peak (average weekday) parking cost
 
-    peak_cost_table = {
+    /*peak_cost_table = {
         {"TAZ", "Integer", 8, null, "Yes"},		
         {"PK"+theyear, "Real", 10, 2, "No"}
         }
@@ -56,11 +57,18 @@ Macro "FillParkCost" (Args)
         end
     end
 
-    peak_cost_view = CreateTable (peak_cost_name, peak_cost_file, "DBASE", peak_cost_table)
+    peak_cost_view = CreateTable (peak_cost_name, peak_cost_file, "DBASE", peak_cost_table)*/
+
+    peak_cost_file = Dir + "\\PEAKPARKINGCOST.bin"
+    a_fields = {
+                {FieldName: "TAZ", Type: "Integer", Width: 8},
+                {FieldName: "PK"+theyear, Type: "Real", Width: 10}
+                }       
+    peak_cost_tbl = CreateObject ("Table", FileName: peak_cost_file, Fields: a_fields)
 
    // -- create a table to store off-peak (Hourly) parking cost
 
-    offpeak_cost_table = {
+    /*offpeak_cost_table = {
         {"TAZ", "Integer", 8, null, "Yes"},		
         {"OP"+theyear, "Real", 10, 2, "No"}
         }
@@ -79,11 +87,22 @@ Macro "FillParkCost" (Args)
         end
     end
 
-    offpeak_cost_view = CreateTable (offpeak_cost_name, offpeak_cost_file, "DBASE", offpeak_cost_table)
+    offpeak_cost_view = CreateTable (offpeak_cost_name, offpeak_cost_file, "DBASE", offpeak_cost_table)*/
 
-    se_vw=opentable("SE"+theyear, "FFB", {se_file,})
+    offpeak_cost_file = Dir + "\\OFFPEAKPARKINGCOST.bin"
+    a_fields = {
+                {FieldName: "TAZ", Type: "Integer", Width: 8},
+                {FieldName: "OP"+theyear, Type: "Real", Width: 10}
+                }       
+    offpeak_cost_tbl = CreateObject ("Table", FileName: offpeak_cost_file, Fields: a_fields)
 
-    base_vw=opentable("Parking_Cost_Base06", "DBASE", {base_file,})
+    /*se_vw=opentable("SE"+theyear, "FFB", {se_file,})
+
+    base_vw=opentable("Parking_Cost_Base06", "DBASE", {base_file,})*/
+
+    se_tbl = CreateObject ("Table", FileName: se_file)
+    
+    base_tbl = CreateObject ("Table", FileName: base_file)
 
 
     avgdensity = Dir + "\\Parking_Cost_Emp_Density.prn"
@@ -93,7 +112,8 @@ Macro "FillParkCost" (Args)
     WriteLine(prtfile," TAZ      EMP DENSITY   AVG EMP DENSITY ")
 
     rec = 0
-    nrec = GetRecordCount (base_vw, null)
+    //nrec = GetRecordCount (base_vw, null)
+    nrec = base_tbl.GetRecordCount()
 
 ////
     dim org[nrec]
