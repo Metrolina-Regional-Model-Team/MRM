@@ -64,7 +64,9 @@ Macro "FillParkCost" (Args)
                 {FieldName: "TAZ", Type: "Integer", Width: 8},
                 {FieldName: "PK"+theyear, Type: "Real", Width: 10}
                 }       
-    peak_cost_tbl = CreateObject ("Table", FileName: peak_cost_file, Fields: a_fields)
+    peak_cost_tbl = CreateObject ("Table", FileName: peak_cost_file)
+    
+    peak_cost_tbl.AddFields({Fields: a_fields})
 
    // -- create a table to store off-peak (Hourly) parking cost
 
@@ -94,7 +96,9 @@ Macro "FillParkCost" (Args)
                 {FieldName: "TAZ", Type: "Integer", Width: 8},
                 {FieldName: "OP"+theyear, Type: "Real", Width: 10}
                 }       
-    offpeak_cost_tbl = CreateObject ("Table", FileName: offpeak_cost_file, Fields: a_fields)
+    offpeak_cost_tbl = CreateObject ("Table", FileName: offpeak_cost_file)
+
+    offpeak_cost_tbl.AddFields({Fields: a_fields})
 
     /*se_vw=opentable("SE"+theyear, "FFB", {se_file,})
 
