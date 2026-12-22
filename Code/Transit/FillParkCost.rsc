@@ -64,7 +64,7 @@ Macro "FillParkCost" (Args)
                 {FieldName: "TAZ", Type: "Integer", Width: 8},
                 {FieldName: "PK"+theyear, Type: "Real", Width: 10}
                 }       
-    peak_cost_tbl = CreateObject ("Table", FileName: peak_cost_file)
+    peak_cost_tbl = CreateObject("Table", {FileName: peak_cost_file})
     
     peak_cost_tbl.AddFields({Fields: a_fields})
 
@@ -96,7 +96,7 @@ Macro "FillParkCost" (Args)
                 {FieldName: "TAZ", Type: "Integer", Width: 8},
                 {FieldName: "OP"+theyear, Type: "Real", Width: 10}
                 }       
-    offpeak_cost_tbl = CreateObject ("Table", FileName: offpeak_cost_file)
+    offpeak_cost_tbl = CreateObject("Table", {FileName: offpeak_cost_file})
 
     offpeak_cost_tbl.AddFields({Fields: a_fields})
 
@@ -104,9 +104,74 @@ Macro "FillParkCost" (Args)
 
     base_vw=opentable("Parking_Cost_Base06", "DBASE", {base_file,})*/
 
-    se_tbl = CreateObject ("Table", FileName: se_file)
+    se_tbl   = CreateObject("Table", {FileName: se_file})
+    base_tbl = CreateObject("Table", {FileName: base_file})
+    se_tbl.Sort({FieldArray: {{"TAZ", "Ascending"}}})
+    base_tbl.Sort({FieldArray: {{"ZONE", "Ascending"}}})   // same row order as the legacy loop
+
+    avgdensity = Dir + "\\Parking_Cost_Emp_Density.prn"
+    prtfile = OpenFile(avgdensity, "w")
+    WriteLine(prtfile, " TAZ      EMP DENSITY   AVG EMP DENSITY ")
+
+    nrec = base_tbl.GetRecordCount()
+
+    // ---- base table fields (vectors, one element per base zone)
+    org    = base_tbl.ZONE
+    spaces = base_tbl.SPACES
+    num    = base_tbl.NUM
+    use    = {base_tbl.N1, base_tbl.N2, base_tbl.N3, base_tbl.N4, base_tbl.N5,
+              base_tbl.N6, base_tbl.N7, base_tbl.N8, base_tbl.N9}   // use[j][i] = j-th neighbour of zone i
+    org_arr = V2A(org)                                              // array, for ArrayPosition lookups
+
+    // ---- SE fields (one element per SE zone)
+    se_taz  = V2A(se_tbl.TAZ)
+    se_emp  = se_tbl.TOTEMP
+    se_area = se_tbl.AREA
+
+    // ---- employment density of each base zone (replaces LocateRecord)
+    dim den[nrec]
+    //missing=null //remove
+    for i = 1 to nrec do
+        den[i] = 0
+        p = ArrayPosition(se_taz, {org[i]}, )          // row of this zone in the SE table, 0 if missing
+        if p > 0 then do
+            a = Round(se_area[p], 3)
+            if a > 0 then den[i] = Nz(se_emp[p]) / a
+        end
+        //else missing = missing +{String(org[i])}//remove
+    end
+
+    //Test, remove it
+   /* If missing = null then
+        ShowMessage("All" + String(nrec) + "parking zones were found in SE file")
+    else
+        ShowMessage(String(missing.length) + "zone(s) not found in SE file:" + JoinStrings(missing, ", "))*/
+    // ---- average density: own zone x2 + neighbours that have parking
+    dim calc[nrec]
+    for i = 1 to nrec do
+        total  = 2 * den[i]
+        numuse = 0
+        for j = 1 to Nz(num[i]) do
+            k = ArrayPosition(org_arr, {use[j][i]}, )  // row of neighbour in base table, 0 if missing
+            if k > 0 then do
+                if spaces[k] > 0 then do
+                    total  = total + den[k]
+                    numuse = numuse + 1
+                end
+            end
+        end
+        calc[i] = total / (numuse + 2)
+
+        fld1 = Lpad(String(org[i]), 8)
+        fld2 = Lpad(Format(den[i],  "*.00"), 16)
+        fld3 = Lpad(Format(calc[i], "*.00"), 16)
+        WriteLine(prtfile, fld1 + fld2 + fld3)
+    end
+    CloseFile(prtfile)
+
+    /*se_tbl = CreateObject ("Table", {FileName: se_file})
     
-    base_tbl = CreateObject ("Table", FileName: base_file)
+    base_tbl = CreateObject ("Table", {FileName: base_file})
 
 
     avgdensity = Dir + "\\Parking_Cost_Emp_Density.prn"
@@ -132,9 +197,9 @@ Macro "FillParkCost" (Args)
     dim den[nrec]
 ////
     
-    fields = GetFields(base_vw, "All")
+    fields = GetFields(base_vw, "All")*/
 		 
-    base_rec = GetFirstRecord (base_vw + "|", {{"Zone", "Ascending"}})
+    /*base_rec = GetFirstRecord (base_vw + "|", {{"Zone", "Ascending"}})
 	
     rec = 0
     while base_rec <> null do
@@ -161,17 +226,35 @@ Macro "FillParkCost" (Args)
 
 	SetView(base_vw)
 	base_rec = GetNextRecord (base_vw + "|", null, {{"ZONE", "Ascending"}})
-    end
+    end*/
+    /*org         = base_tbl.ZONE
+	spaces      = base_tbl.SPACES
+	mocost      = base_tbl.MODLYCST06
+	hrcost      = base_tbl.HRCOST06
+	area        = base_tbl.AREA
+	num         = base_tbl.NUM
+	use1        = base_tbl.N1
+	use2        = base_tbl.N2
+	use3        = base_tbl.N3
+	use4        = base_tbl.N4
+	use5        = base_tbl.N5
+	use6        = base_tbl.N6
+	use7        = base_tbl.N7
+	use8        = base_tbl.N8
+	use9        = base_tbl.N9*/
 
-
-    for i=1 to rec do
+    /*for i=1 to rec do
         setview(se_vw)
         // get the employment and area from SE file
         rh2 = LocateRecord(se_vw+"|", se_vw + ".TAZ", {org[i]}, {{"Exact", "True"}})
         emp=se_vw.[TOTEMP]
         area=round(se_vw.[AREA],3)
         den[i]=emp/area
-    end
+    end*/
+
+    /*emp = se_tbl.TOTEMP
+    area = se_tbl.AREA
+    den = emp/area
 
     for i=1 to rec do
         calc[i]=2*den[i]
@@ -194,9 +277,9 @@ Macro "FillParkCost" (Args)
 	fld3 = Lpad(format(calc[i],"*.00"),16)
 	WriteLine(prtfile,fld1 + fld2 + fld3)
         
-    end
+    end*/
        
-    setview(se_vw)
+    /*setview(se_vw)
            
     se_rec = GetFirstRecord (se_vw + "|", {{"TAZ", "Ascending"}})
 	
@@ -216,9 +299,23 @@ Macro "FillParkCost" (Args)
         if (s2i(theyear) < 2015) then do
             if(zone=10029 or zone=10033 or zone=10034 or zone=10036 or zone=10146 or zone=10160 or zone=10161 or zone=10162 or zone=10163 or zone=10164 or zone=10165 or zone=10166 or zone = 10167 or zone=10214 or zone=10235 or zone=10236) then skip=1
         end
+        if skip=1 then goto writecost*/
+
+        se_rec = se_taz.length
+
+        for s = 1 to se_rec do
+        zone = se_rec[s]
+    	pkcost=0.0
+	    opcost=0.0
+	    skip=0
+
+        // check if overrides apply (zones outside the CBD loop start incurring parking cost only for future years beyond 2015)
+        if (s2i(theyear) < 2015) then do
+            if(zone=10029 or zone=10033 or zone=10034 or zone=10036 or zone=10146 or zone=10160 or zone=10161 or zone=10162 or zone=10163 or zone=10164 or zone=10165 or zone=10166 or zone = 10167 or zone=10214 or zone=10235 or zone=10236) then skip=1
+        end
         if skip=1 then goto writecost
-	
-	SetView(base_vw)
+
+	/*SetView(base_vw)
 			
         base_rec = GetFirstRecord (base_vw + "|", {{"Zone", "Ascending"}})
         while base_rec <> null do
@@ -239,8 +336,26 @@ Macro "FillParkCost" (Args)
 	    end
             SetView(base_vw)
             base_rec = GetNextRecord (base_vw + "|", null, {{"ZONE", "Ascending"}})
-        end
+        end*/
 
+        for i = 1 to nrec do
+            if zone = org[i] then do
+                avgden = calc[i]
+                
+                if (avgden < 15000) then pkcost=100
+                else pkcost=round(0.002449*avgden + 214.949726,0)
+                opcost=round(MAX(100,(avgden*0.002565)-2.610017),0) 
+                
+                pkcost=min(800,pkcost)
+                opcost=min(600,opcost)      
+
+                // UNCC zone 10375 and 10376 has minimum daily cost of 200 cents
+                if (zone=10375 or zone=10376) then pkcost=max(200,pkcost)
+	        
+	            goto writecost
+            end
+
+	    end      
 
         //write the cost to DBF files
 writecost:
