@@ -300,14 +300,19 @@ Macro "FillParkCost" (Args)
             if(zone=10029 or zone=10033 or zone=10034 or zone=10036 or zone=10146 or zone=10160 or zone=10161 or zone=10162 or zone=10163 or zone=10164 or zone=10165 or zone=10166 or zone = 10167 or zone=10214 or zone=10235 or zone=10236) then skip=1
         end
         if skip=1 then goto writecost*/
+    
+    //To collect the calculated pk and op cost with corresponding taz, it will be lated used in writecost:
+    out_taz = null
+    out_pk = null
+    out_op = null
 
-        se_rec = se_taz.length
+    se_rec = se_taz.length
 
-        for s = 1 to se_rec do
+    for s = 1 to se_rec do
         zone = se_rec[s]
-    	pkcost=0.0
-	    opcost=0.0
-	    skip=0
+        pkcost=0.0
+        opcost=0.0
+        skip=0
 
         // check if overrides apply (zones outside the CBD loop start incurring parking cost only for future years beyond 2015)
         if (s2i(theyear) < 2015) then do
@@ -360,24 +365,36 @@ Macro "FillParkCost" (Args)
         //write the cost to DBF files
 writecost:
 			
-        peak_cost_values = {
+        /*peak_cost_values = {
             {"TAZ", zone},		
             {"PK"+theyear, pkcost}
             }
 
-        AddRecord(peak_cost_view, peak_cost_values)
+        AddRecord(peak_cost_view, peak_cost_values)*/
 
-        offpeak_cost_values = {
+
+
+        /*offpeak_cost_values = {
             {"TAZ", zone},		
             {"OP"+theyear, opcost}
             }
 
-        AddRecord(offpeak_cost_view, offpeak_cost_values)
+        AddRecord(offpeak_cost_view, offpeak_cost_values)*/
 
+        out_taz = out_taz + {zone}
+        out_pk = out_pk + {pkcost}
+        out_op = out_op + {opcost}
 
-        SetView(se_vw)
-        se_rec = GetNextRecord (se_vw + "|", null, {{"TAZ", "Ascending"}})
-    end
+    end    
+        peak_cost_tbl.AddRows({EmmptyRows:{out_taz.length}})
+        peak_cost_tbl.SetDataVectors({FieldData: {"TAZ", A2V(out_taz)}, {"PK"+theyear, A2V(pkcost)}})
+
+        offpeak_cost_tbl.AddRows({EmmptyRows:{out_taz.length}})
+        offpeak_cost_tbl.SetDataVectors({FieldData: {"TAZ",  A2V(out_taz)}, {"OP"+theyear,  A2V(opcost)}})
+
+        /*SetView(se_vw)
+        se_rec = GetNextRecord (se_vw + "|", null, {{"TAZ", "Ascending"}})*/
+    //end //while loop
 
 // add rows for external zones using the TAZ_ID file
 	pkcost=0.0
