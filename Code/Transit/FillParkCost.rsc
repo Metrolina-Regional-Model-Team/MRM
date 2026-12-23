@@ -59,14 +59,14 @@ Macro "FillParkCost" (Args)
 
     peak_cost_view = CreateTable (peak_cost_name, peak_cost_file, "DBASE", peak_cost_table)*/
 
-    peak_cost_file = Dir + "\\PEAKPARKINGCOST.bin"
+    /*peak_cost_file = Dir + "\\PEAKPARKINGCOST.bin"
     a_fields = {
-                {FieldName: "TAZ", Type: "Integer", Width: 8},
+                {FieldName: "TAZ", ,
                 {FieldName: "PK"+theyear, Type: "Real", Width: 10}
                 }       
     peak_cost_tbl = CreateObject("Table", {FileName: peak_cost_file})
     
-    peak_cost_tbl.AddFields({Fields: a_fields})
+    peak_cost_tbl.AddFields({Fields: a_fields})*/
 
    // -- create a table to store off-peak (Hourly) parking cost
 
@@ -91,14 +91,24 @@ Macro "FillParkCost" (Args)
 
     offpeak_cost_view = CreateTable (offpeak_cost_name, offpeak_cost_file, "DBASE", offpeak_cost_table)*/
 
-    offpeak_cost_file = Dir + "\\OFFPEAKPARKINGCOST.bin"
+    /*offpeak_cost_file = Dir + "\\OFFPEAKPARKINGCOST.bin"
     a_fields = {
                 {FieldName: "TAZ", Type: "Integer", Width: 8},
                 {FieldName: "OP"+theyear, Type: "Real", Width: 10}
                 }       
     offpeak_cost_tbl = CreateObject("Table", {FileName: offpeak_cost_file})
 
-    offpeak_cost_tbl.AddFields({Fields: a_fields})
+    offpeak_cost_tbl.AddFields({Fields: a_fields})*/
+
+    peak_cost_file = Dir + "\\PEAKPARKINGCOST.bin"
+    peak_cost_tbl = CreateObject("Table", {Fields: {
+                        {FieldName: "TAZ",        Type: "integer", Width: 8},
+                        {FieldName: "PK"+theyear, Type: "real",    Width: 10, Decimals: 2}}})
+
+    offpeak_cost_file = Dir + "\\OFFPEAKPARKINGCOST.bin"
+    offpeak_cost_tbl = CreateObject("Table", {Fields: {
+                        {FieldName: "TAZ",        Type: "integer", Width: 8},
+                        {FieldName: "OP"+theyear, Type: "real",    Width: 10, Decimals: 2}}})
 
     /*se_vw=opentable("SE"+theyear, "FFB", {se_file,})
 
@@ -309,7 +319,7 @@ Macro "FillParkCost" (Args)
     se_rec = se_taz.length
 
     for s = 1 to se_rec do
-        zone = se_rec[s]
+        zone = se_taz[s]
         pkcost=0.0
         opcost=0.0
         skip=0
@@ -386,11 +396,11 @@ writecost:
         out_op = out_op + {opcost}
 
     end    
-        peak_cost_tbl.AddRows({EmmptyRows:{out_taz.length}})
-        peak_cost_tbl.SetDataVectors({FieldData: {"TAZ", A2V(out_taz)}, {"PK"+theyear, A2V(pkcost)}})
+        peak_cost_tbl.AddRows({EmptyRows:out_taz.length})
+        peak_cost_tbl.SetDataVectors({FieldData: {{"TAZ", A2V(out_taz)}, {"PK"+theyear, A2V(out_pk)}}})
 
-        offpeak_cost_tbl.AddRows({EmmptyRows:{out_taz.length}})
-        offpeak_cost_tbl.SetDataVectors({FieldData: {"TAZ",  A2V(out_taz)}, {"OP"+theyear,  A2V(opcost)}})
+        offpeak_cost_tbl.AddRows({EmptyRows:out_taz.length})
+        offpeak_cost_tbl.SetDataVectors({FieldData: {{"TAZ",  A2V(out_taz)}, {"OP"+theyear,  A2V(out_op)}}})
 
         /*SetView(se_vw)
         se_rec = GetNextRecord (se_vw + "|", null, {{"TAZ", "Ascending"}})*/
@@ -401,23 +411,32 @@ writecost:
 	opcost=0.0
 
 	tazpath = SplitPath(TAZFile)
-	TAZIDFile = tazpath[1] + tazpath[2] + tazpath[3] + "_TAZID.asc"
+	TAZIDFile = tazpath[1] + tazpath[2] + tazpath[3] + "_TAZID.bin"
 	exist = GetFileInfo(TAZIDFile)
 	if exist = null
 		then do
-            Throw("FillParkCost: ERROR! \\TAZ\\" + tazpath[3] + "_TAZID.asc not found")
+            Throw("FillParkCost: ERROR! \\TAZ\\" + tazpath[3] + "_TAZID.bin not found")
 			// Throw("FillParkCost: ERROR! \\TAZ\\" + tazpath[3] + "_TAZID.asc not found")
 			// AppendToLogFile(2, "FillParkCost: ERROR! \\TAZ\\" + tazpath[3] + "_TAZID.asc not found")
 			// FillParkCostOK = 0
 			// goto badend
 		end
-	TAZID = OpenTable("TAZID", "FFA", {TAZIDFile,})
-	selext = "Select * where INT_EXT = 2"
+	//TAZID = OpenTable("TAZID", "FFA", {TAZIDFile,})
+	//selext = "Select * where INT_EXT = 2"
+    TAZID_tbl = CreateObject("Table", {FileName: TAZIDFile})
+    TAZID_tbl.Sort({FieldArray: {{"TAZ", "Ascending"}}})
 
-	SetView(TAZID)
+    nexttaz = TAZID_tbl.SelectByQuery({
+      SetName: "externalTAZ",
+      Filter: "INT_EXT = 2"
+    })
 
-	nexttaz = SelectByQuery("externalTAZ", "Several", selext,)    
+	/*SetView(TAZID)
 
+	nexttaz = SelectByQuery("externalTAZ", "Several", selext,)*/    
+    ext_taz = V2A(TAZID_tbl.TAZ)
+    ShowMessage("Zones read: " + String(ext_taz.length) +
+                "   External zones in set: " + String(TAZID_tbl.GetRecordCount({SetName: "externalTAZ"})))
 	ext_rec = GetFirstRecord ("TAZID|externalTAZ", {{"TAZ", "Ascending"}})
 	while ext_rec <> null do
 		mval = GetRecordValues("TAZID", , {"TAZ"})
