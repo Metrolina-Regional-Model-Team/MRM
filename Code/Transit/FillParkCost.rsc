@@ -522,16 +522,25 @@ writecost:
 	TemplateMat = null
 	templatecore = null
 
-	TemplateMat = OpenMatrix(METDir + "\\TAZ\\Matrix_Template.mtx", "True")
-	templatecore = CreateMatrixCurrency(TemplateMat, "Table", "Rows", "Columns", )
+	//TemplateMat = OpenMatrix(METDir + "\\TAZ\\Matrix_Template.mtx", "True")
+	//templatecore = CreateMatrixCurrency(TemplateMat, "Table", "Rows", "Columns", )
+
+    TemplateMat = CreateObject("Matrix", METDir + "\\TAZ\\Matrix_Template.mtx")
+	templatecore = TemplateMat.GetCore("Table")
 
 //create new parkingcost matrix
 
-CopyMatrixStructure({templatecore}, {{"File Name", Dir + "\\Autoskims\\parkingcost.mtx"},
+/*CopyMatrixStructure({templatecore}, {{"File Name", Dir + "\\Autoskims\\parkingcost.mtx"},
     {"Label", "Parking Cost " + theyear},
     {"File Based", "Yes"},
     {"Tables", {"Peak Park cost", "Offpeak park cost"}},
-    {"Operation", "Union"}})
+    {"Operation", "Union"}})*/
+
+TemplateMat.CloneMatrixStructure(
+    {MatrixFile: Dir + "\\Autoskims\\parkingcost.mtx",
+    MatrixLabel: "Parking Cost " + theyear,
+    CloneSource: templatecore,  	
+    Matrices: {"Peak Park cost", "Offpeak park cost"}})
 
 //fill new matrices with ones for vector multiply
 
