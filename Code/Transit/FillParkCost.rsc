@@ -426,18 +426,65 @@ writecost:
     TAZID_tbl = CreateObject("Table", {FileName: TAZIDFile})
     TAZID_tbl.Sort({FieldArray: {{"TAZ", "Ascending"}}})
 
-    nexttaz = TAZID_tbl.SelectByQuery({
+    /*nexttaz = TAZID_tbl.SelectByQuery({
       SetName: "externalTAZ",
       Filter: "INT_EXT = 2"
+    })*/
+
+    TAZID_tbl.CreateSet({
+    SetName: "externalTAZ",
+    Filter: "INT_EXT = 2"
     })
 
-	/*SetView(TAZID)
+    n_ext = TAZID_tbl.GetRecordCount({SetName: "externalTAZ"})
 
-	nexttaz = SelectByQuery("externalTAZ", "Several", selext,)*/    
-    ext_taz = V2A(TAZID_tbl.TAZ)
-    ShowMessage("Zones read: " + String(ext_taz.length) +
-                "   External zones in set: " + String(TAZID_tbl.GetRecordCount({SetName: "externalTAZ"})))
-	ext_rec = GetFirstRecord ("TAZID|externalTAZ", {{"TAZ", "Ascending"}})
+    if n_ext > 0 then do
+
+        // Activate the selection before reading its records
+        TAZID_tbl.ChangeSet({SetName: "externalTAZ"})
+        ext_taz = V2A(TAZID_tbl.TAZ)
+        TAZID_tbl.ChangeSet()
+        /*SetView(TAZID)
+
+        nexttaz = SelectByQuery("externalTAZ", "Several", selext,)*/    
+        //ext_taz = V2A(TAZID_tbl.TAZ)
+        /*ShowMessage("Zones read: " + String(ext_taz.length) +
+                    "   External zones in set: " + String(TAZID_tbl.GetRecordCount({SetName: "externalTAZ"})))*/
+
+        // Append external zones and zero costs to the existing arrays
+        for ext_i = 1 to n_ext do
+            out_taz = out_taz + {ext_taz[ext_i]}
+            out_pk = out_pk + {pkcost}
+            out_op = out_op + {opcost}
+        end
+
+        // Use all output records in their insertion order
+        peak_cost_tbl.ChangeSet()
+        peak_cost_tbl.Sort()
+
+            // Add ONLY the external rows, then write the combined arrays
+        peak_cost_tbl.AddRows({EmptyRows: n_ext})
+        peak_cost_tbl.SetDataVectors({
+            FieldData: {
+                {"TAZ", A2V(out_taz)},
+                {"PK"+theyear, A2V(out_pk)}
+            }
+        })
+
+        offpeak_cost_tbl.ChangeSet()
+        offpeak_cost_tbl.Sort()
+
+        offpeak_cost_tbl.AddRows({EmptyRows: n_ext})
+        offpeak_cost_tbl.SetDataVectors({
+            FieldData: {
+                {"TAZ", A2V(out_taz)},
+                {"OP"+theyear, A2V(out_op)}
+            }
+        })
+
+    end 
+
+	/*ext_rec = GetFirstRecord ("TAZID|externalTAZ", {{"TAZ", "Ascending"}})
 	while ext_rec <> null do
 		mval = GetRecordValues("TAZID", , {"TAZ"})
 		zone = mval[1][2]
@@ -457,15 +504,15 @@ writecost:
 		AddRecord(offpeak_cost_view, offpeak_cost_values)
 
  		ext_rec = GetNextRecord ("TAZID|externalTAZ", null, {{"TAZ", "Ascending"}})
-	end   // while ext_rec
+	end*/   // while ext_rec
 
-    tmp = GetViews ()
+    /*tmp = GetViews ()
     if (tmp <> null) then do
         views = tmp [1]
         for k = 1 to views.length do
             CloseView (views [k])
         end
-    end
+    end*/
 
 
 //// DONE with creating input file for parking cost matrix
