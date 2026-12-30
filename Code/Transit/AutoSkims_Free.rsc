@@ -324,14 +324,19 @@ spmatafterHOV:
 //this version includes HOV travel times calculated above
 
 
-        IM1 = OpenMatrix(Dir + "\\skims\\SPMAT_free.mtx", "True")
+        /*IM1 = OpenMatrix(Dir + "\\skims\\SPMAT_free.mtx", "True")
         IM2 = OpenMatrix(Dir + "\\autoskims\\parkingcost.mtx", "True")
         IM3 = OpenMatrix(Dir + "\\autoskims\\Terminal_IntrazonalTT_Free.mtx", "True")
         IM4 = OpenMatrix(Dir + "\\skims\\SPMAT_free_hov.mtx", "True")
-        OM =  Openmatrix(Dir + "\\autoskims\\SPMAT_free.mtx", "True")
+        OM =  Openmatrix(Dir + "\\autoskims\\SPMAT_free.mtx", "True")*/
 
+	IM1 = CreateObject("Matrix", Dir + "\\skims\\SPMAT_free.mtx")
+	IM2 = CreateObject ("Matrix", Dir + "\\autoskims\\parkingcost.mtx")
+	IM3 = CreateObject("Matrix", Dir + "\\autoskims\\Terminal_IntrazonalTT_Free.mtx")
+	IM4 = CreateObject("Matrix", Dir + "\\skims\\SPMAT_free_hov.mtx")
+	OM = CreateObject("Matrix", Dir + "\\autoskims\\SPMAT_free.mtx")
 		
-	ic1 = CreateMatrixCurrency(IM1, "Length (Skim)", "Origin", "Destination",)
+	/*ic1 = CreateMatrixCurrency(IM1, "Length (Skim)", "Origin", "Destination",)
 	ic2 = CreateMatrixCurrency(IM1, "TTfree* (Skim)", "Origin", "Destination",)
 	ic3 = CreateMatrixCurrency(IM2, "offpeak park cost", "Rows", "Columns",)
 	ic4 = CreateMatrixCurrency(IM3, "Free", "Rows", "Columns",)
@@ -346,7 +351,30 @@ spmatafterHOV:
 	oc6 = CreateMatrixCurrency(OM, "HOV Length", "Rows", "Columns",)
 	oc7 = CreateMatrixCurrency(OM, "HOV TermTT", "Rows", "Columns",)
 	oc8 = CreateMatrixCurrency(OM, "HOV Time Saving", "Rows", "Columns",)
-	oc9 = CreateMatrixCurrency(OM, "HOV Park Cost", "Rows", "Columns",)
+	oc9 = CreateMatrixCurrency(OM, "HOV Park Cost", "Rows", "Columns",)*/
+
+	IM1.SetIndex({RowIndex: "Origin", ColIndex: "Destination"})
+	IM2.SetIndex({RowIndex: "Rows", ColIndex: "Columns"})
+	IM3.SetIndex({RowIndex: "Rows", ColIndex: "Columns"})
+	IM4.SetIndex({RowIndex: "Origin", ColIndex: "Destination"})
+	OM.SetIndex({RowIndex: "Rows", ColIndex: "Columns"})
+
+	ic1 = IM1.GetCore("Length (Skim)")
+	ic2 = IM1.GetCore("TTfree* (Skim)")
+	ic3 = IM2.GetCore("offpeak park cost")
+	ic4 = IM3.GetCore("Free")
+	ic5 = IM4.GetCore("Length (Skim)")
+	ic6 = IM4.GetCore("TTfree* (Skim)")
+
+	oc1 = OM.GetCore("Non HOV TTfree")
+	oc2 = OM.GetCore("Non HOV Length")
+	oc3 = OM.GetCore("Non HOV TermTT")
+	oc4 = OM.GetCore("Non HOV Park Cost")
+	oc5 = OM.GetCore("HOV TTfree")
+	oc6 = OM.GetCore("HOV Length")
+	oc7 = OM.GetCore("HOV TermTT")
+	oc8 = OM.GetCore("HOV Time Saving")
+	oc9 = OM.GetCore("HOV Park Cost")
 
         MatrixOperations(oc1, {ic2}, {1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})
         MatrixOperations(oc2, {ic1}, {1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})
