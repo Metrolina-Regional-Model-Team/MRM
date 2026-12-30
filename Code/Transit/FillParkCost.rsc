@@ -484,6 +484,15 @@ writecost:
 
     end 
 
+    // Save the completed parking-cost tables, since the tables were created in the memory at the beginning unlike legacy code.
+    peak_cost_tbl.Export({
+        FileName: peak_cost_file
+    })
+
+    offpeak_cost_tbl.Export({
+        FileName: offpeak_cost_file
+    })    
+
 	/*ext_rec = GetFirstRecord ("TAZID|externalTAZ", {{"TAZ", "Ascending"}})
 	while ext_rec <> null do
 		mval = GetRecordValues("TAZID", , {"TAZ"})
@@ -560,7 +569,7 @@ TemplateMat.CloneMatrixStructure(
      Opts = null
      Opts.Input.[Matrix Currency] = {Dir + "\\AutoSkims\\parkingcost.mtx", "Peak Park cost", "Rows", "Columns"}
      Opts.Input.[Source Matrix Currency] = {Dir + "\\AutoSkims\\parkingcost.mtx", "Peak Park cost", "Rows", "Columns"}
-     Opts.Input.[Data Set] = {Dir + "\\PEAKPARKINGCOST.DBF", "PEAKPARKINGCOST"}
+     Opts.Input.[Data Set] = {Dir + "\\PEAKPARKINGCOST.BIN", "PEAKPARKINGCOST"}
      Opts.Global.Method = 12
      Opts.Global.[Fill Option].[ID Field] = "PEAKPARKINGCOST.TAZ"
      Opts.Global.[Fill Option].[Value Field] = "PEAKPARKINGCOST.PK" + theyear
@@ -577,7 +586,7 @@ TemplateMat.CloneMatrixStructure(
      Opts = null
      Opts.Input.[Matrix Currency] = {Dir + "\\AutoSkims\\parkingcost.mtx", "Offpeak park cost", "Rows", "Columns"}
      Opts.Input.[Source Matrix Currency] = {Dir + "\\AutoSkims\\parkingcost.mtx", "Offpeak park cost", "Rows", "Columns"}
-     Opts.Input.[Data Set] = {Dir + "\\OFFPEAKPARKINGCOST.DBF", "OFFPEAKPARKINGCOST"}
+     Opts.Input.[Data Set] = {Dir + "\\OFFPEAKPARKINGCOST.BIN", "OFFPEAKPARKINGCOST"}
      Opts.Global.Method = 12
      Opts.Global.[Fill Option].[ID Field] = "OFFPEAKPARKINGCOST.TAZ"
      Opts.Global.[Fill Option].[Value Field] = "OFFPEAKPARKINGCOST.OP" + theyear
