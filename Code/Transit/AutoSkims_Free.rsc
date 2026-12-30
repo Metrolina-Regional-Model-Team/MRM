@@ -287,9 +287,10 @@ spmatbeforeHOV:
 	MatrixOperations(oc6, {ic1}, {1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})
 	MatrixOperations(oc7, {ic2,ic4}, {1,1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})
 	MatrixOperations(oc8, {oc7,oc3}, {1,-1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})
-	MatrixOperations(oc9, {ic3}, {1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})*/
+	MatrixOperations(oc9, {ic3}, {1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})
 
-\\These are alternate method to replace Matrix Operations. When copying a missing input/all inputs are missing, Matrix Operations keep them missing. So added condition to match that
+//These are alternate method to replace Matrix Operations. When copying a missing input all inputs are missing, Matrix Operations keep them missing. So added condition to match that
+	
 	/*oc1 := ic2                     											// Non HOV TTfree
 	oc2 := ic1                     												// Non HOV Length
 	oc3 := (if (ic2 = null and ic4 = null) then null else (Nz(ic2) + Nz(ic4)))  // Non HOV TermTT
@@ -298,7 +299,7 @@ spmatbeforeHOV:
 	oc6 := ic1                     												// HOV Length
 	oc7 := (if (ic2 = null and ic4 = null) then null else (Nz(ic2) + Nz(ic4)))  // HOV TermTT
 	oc8 := (if (oc7 = null and oc3 = null) then null else (Nz(oc7) - Nz(oc3)))  // HOV Time Saving
-	oc9 := ic3*/                    												// HOV Park Cost
+	oc9 := ic3                   												// HOV Park Cost*/
 
     	ic1 = null
     	ic2 = null
