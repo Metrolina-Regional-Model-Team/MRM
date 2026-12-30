@@ -203,17 +203,22 @@ skiphovskims:
 TM = null
 mc1 = null
 
-TM = OpenMatrix(METDir + "\\taz\\matrix_template.mtx", "True")
-mc1 = CreateMatrixCurrency(TM, "Table", "Rows", "Columns", )
+/*TM = OpenMatrix(METDir + "\\taz\\matrix_template.mtx", "True")
+mc1 = CreateMatrixCurrency(TM, "Table", "Rows", "Columns", )*/
+TM = CreateObject("Matrix", METDir + "\\taz\\matrix_template.mtx")
 
 
-
-       CopyMatrixStructure({mc1}, {{"File Name", Dir + "\\autoskims\\SPMAT_free.mtx"},
+      /* CopyMatrixStructure({mc1}, {{"File Name", Dir + "\\autoskims\\SPMAT_free.mtx"},
            {"Label", "spmat_free"},
            {"File Based", "Yes"},
            {"Tables", {"Non HOV TTFree", "Non HOV Length", "Non HOV TermTT", "Non HOV Park Cost","HOV TTFree","HOV Length","HOV TermTT", "HOV Time Saving", "HOV Park Cost"}},
-           {"Operation", "Union"}})
-
+           {"Operation", "Union"}})*/
+	TM.CloneMatrixStructure({
+		MatrixFile: Dir + "\\autoskims\\SPMAT_free.mtx",
+		MatrixLabel: "spmat_free",
+		CloneSource: {METDir + "\\taz\\matrix_template.mtx"},
+		Matrices: {"Non HOV TTFree", "Non HOV Length", "Non HOV TermTT", "Non HOV Park Cost",
+		           "HOV TTFree", "HOV Length", "HOV TermTT", "HOV Time Saving", "HOV Park Cost"}})
 
 //build skim tables for mode choice.  
 // for models before 2005 - no HOV, copy all of the HOV stuff into the non HOV stuff
@@ -230,16 +235,31 @@ spmatbeforeHOV:
 //            IM2 - intraterm - intrazonal travel time and terminal times
 //            IM3 - parking cost
 
-	IM1 = OpenMatrix(Dir + "\\skims\\SPMAT_free.mtx", "True")
+	/*IM1 = OpenMatrix(Dir + "\\skims\\SPMAT_free.mtx", "True")
 	IM2 = OpenMatrix(Dir + "\\autoskims\\parkingcost.mtx", "True")
 	IM3 = OpenMatrix(Dir + "\\autoskims\\Terminal_IntrazonalTT_Free.mtx", "True")
-	OM =  Openmatrix(Dir + "\\autoskims\\SPMAT_free.mtx", "True")
-	ic1 = CreateMatrixCurrency(IM1, "Length (Skim)", "Origin", "Destination",)
+	OM =  Openmatrix(Dir + "\\autoskims\\SPMAT_free.mtx", "True")*/
+	IM1 = CreateObject("Matrix", Dir + "\\skims\\SPMAT_free.mtx")
+	IM2 = CreateObject ("Matrix", Dir + "\\autoskims\\parkingcost.mtx")
+	IM3 = CreateObject("Matrix", Dir + "\\autoskims\\Terminal_IntrazonalTT_Free.mtx")
+	OM = CreateObject("Matrix", Dir + "\\autoskims\\SPMAT_free.mtx")
+
+	/*ic1 = CreateMatrixCurrency(IM1, "Length (Skim)", "Origin", "Destination",)
 	ic2 = CreateMatrixCurrency(IM1, "TTfree* (Skim)", "Origin", "Destination",)
 	ic3 = CreateMatrixCurrency(IM2, "offpeak park cost", "Rows", "Columns",)
-	ic4 = CreateMatrixCurrency(IM3, "Free", "Rows", "Columns",)
+	ic4 = CreateMatrixCurrency(IM3, "Free", "Rows", "Columns",)*/
 
-	oc1 = CreateMatrixCurrency(OM, "Non HOV TTfree", "Rows", "Columns",)
+	IM1.SetIndex({RowIndex: "Origin", ColIndex: "Destination"})
+	IM2.SetIndex({RowIndex: "Rows", ColIndex: "Columns"})
+	IM3.SetIndex({RowIndex: "Rows", ColIndex: "Columns"})
+	OM.SetIndex({RowIndex: "Rows", ColIndex: "Columns"})
+
+	ic1 = IM1.GetCore("Length (Skim)")
+	ic2 = IM1.GetCore("TTfree* (Skim)")
+	ic3 = IM2.GetCore("offpeak park cost")
+	ic4 = IM3.GetCore("Free")
+
+	/*oc1 = CreateMatrixCurrency(OM, "Non HOV TTfree", "Rows", "Columns",)
 	oc2 = CreateMatrixCurrency(OM, "Non HOV Length", "Rows", "Columns",)
 	oc3 = CreateMatrixCurrency(OM, "Non HOV TermTT", "Rows", "Columns",)
 	oc4 = CreateMatrixCurrency(OM, "Non HOV Park Cost", "Rows", "Columns",)
@@ -247,7 +267,17 @@ spmatbeforeHOV:
 	oc6 = CreateMatrixCurrency(OM, "HOV Length", "Rows", "Columns",)
 	oc7 = CreateMatrixCurrency(OM, "HOV TermTT", "Rows", "Columns",)
 	oc8 = CreateMatrixCurrency(OM, "HOV Time Saving", "Rows", "Columns",)
-	oc9 = CreateMatrixCurrency(OM, "HOV Park Cost", "Rows", "Columns",)
+	oc9 = CreateMatrixCurrency(OM, "HOV Park Cost", "Rows", "Columns",)*/
+
+	oc1 = OM.GetCore("Non HOV TTfree")
+	oc2 = OM.GetCore("Non HOV Length")
+	oc3 = OM.GetCore("Non HOV TermTT")
+	oc4 = OM.GetCore("Non HOV Park Cost")
+	oc5 = OM.GetCore("HOV TTfree")
+	oc6 = OM.GetCore("HOV Length")
+	oc7 = OM.GetCore("HOV TermTT")
+	oc8 = OM.GetCore("HOV Time Saving")
+	oc9 = OM.GetCore("HOV Park Cost")
 
 	MatrixOperations(oc1, {ic2}, {1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})
 	MatrixOperations(oc2, {ic1}, {1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})
@@ -257,7 +287,18 @@ spmatbeforeHOV:
 	MatrixOperations(oc6, {ic1}, {1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})
 	MatrixOperations(oc7, {ic2,ic4}, {1,1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})
 	MatrixOperations(oc8, {oc7,oc3}, {1,-1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})
-	MatrixOperations(oc9, {ic3}, {1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})
+	MatrixOperations(oc9, {ic3}, {1},,, {{"Operation", "Add"}, {"Force Missing", "No"}})*/
+
+\\These are alternate method to replace Matrix Operations. When copying a missing input/all inputs are missing, Matrix Operations keep them missing. So added condition to match that
+	/*oc1 := ic2                     											// Non HOV TTfree
+	oc2 := ic1                     												// Non HOV Length
+	oc3 := (if (ic2 = null and ic4 = null) then null else (Nz(ic2) + Nz(ic4)))  // Non HOV TermTT
+	oc4 := ic3                     												// Non HOV Park Cost
+	oc5 := ic2                     												// HOV TTfree
+	oc6 := ic1                     												// HOV Length
+	oc7 := (if (ic2 = null and ic4 = null) then null else (Nz(ic2) + Nz(ic4)))  // HOV TermTT
+	oc8 := (if (oc7 = null and oc3 = null) then null else (Nz(oc7) - Nz(oc3)))  // HOV Time Saving
+	oc9 := ic3*/                    												// HOV Park Cost
 
     	ic1 = null
     	ic2 = null
@@ -288,6 +329,8 @@ spmatafterHOV:
         IM3 = OpenMatrix(Dir + "\\autoskims\\Terminal_IntrazonalTT_Free.mtx", "True")
         IM4 = OpenMatrix(Dir + "\\skims\\SPMAT_free_hov.mtx", "True")
         OM =  Openmatrix(Dir + "\\autoskims\\SPMAT_free.mtx", "True")
+
+		
 	ic1 = CreateMatrixCurrency(IM1, "Length (Skim)", "Origin", "Destination",)
 	ic2 = CreateMatrixCurrency(IM1, "TTfree* (Skim)", "Origin", "Destination",)
 	ic3 = CreateMatrixCurrency(IM2, "offpeak park cost", "Rows", "Columns",)
