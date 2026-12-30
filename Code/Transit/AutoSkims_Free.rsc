@@ -43,7 +43,7 @@ Macro "AutoSkims_Free" (Args)
 // --- premium station so that the skims get generated
 
 	if (s2i(theyear) < 2007) then 
-		premium_stations=express_stations
+		premium_station=express_station
 
 //	netname = "RegNet"+yearnet
 	trans_routename = "TranSys"
@@ -159,7 +159,7 @@ if s2i(theyear) < 2005 then do
      Opts.Global.[Network Options].[Turn Penalties] = "Yes"
      Opts.Global.[Network Options].[Keep Duplicate Links] = "FALSE"
      Opts.Global.[Network Options].[Ignore Link Direction] = "FALSE"
-     Opts.Global.[Link Options] = {{"Length", netname+".Length", netname+".Length"}, {"ImpFree*", netname+".ImpFreeAB", netname+".ImpFreeBA"}, {"ImpPk*", netname+".ImpPkAB", netname+".ImpPkBA"}, {"TTfree*", netname+".TTfreeAB", netname+".TTfreeBA"}, {"TTPkAssn*", netname+".TTPkAssnAB", netname+".TTPeakBA"}}
+     Opts.Global.[Link Options] = {{"Length", netname+".Length", netname+".Length"}, {"ImpFree*", netname+".ImpFreeAB", netname+".ImpFreeBA"}, {"ImpPk*", netname+".ImpPkAB", netname+".ImpPkBA"}, {"TTfree*", netname+".TTfreeAB", netname+".TTfreeBA"}, {"TTPkAssn*", netname+".TTPkAssnAB", netname+".TTPkAssnBA"}}
      Opts.Global.[Node Options].ID = "Node.ID"
      Opts.Output.[Network File] = Dir + "\\net_highway_hov.net"
 
